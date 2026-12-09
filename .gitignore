@@ -1,0 +1,6 @@
+bin/
+obj/
+.vs/
+xc.err
+xc.out
+*.user
