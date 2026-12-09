@@ -1,138 +1,122 @@
-<h1 align="center">NETWATCH // 生活情报终端</h1>
+# NETWATCH // PUBLIC LIFE TERMINAL（WinUI 3 版）
 
-<p align="center">
-  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react" />
-  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript" />
-  <img src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite" />
-  <img src="https://img.shields.io/badge/Tailwind-3-06B6D4?style=flat-square&logo=tailwindcss" />
-  <img src="https://img.shields.io/badge/Electron-33-47848F?style=flat-square&logo=electron" />
-  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" />
-</p>
+把 [cyber-life-terminal](https://github.com/ggyyuig/cyber-life-terminal)（React + Vite + Electron）完整移植为原生 **WinUI 3 / C# / XAML** 桌面应用。界面、交互与那股“深夜赛博值班室”的味道保持不变，底层换成 Windows App SDK + Win2D。
 
-<p align="center">
-  一个赛博朋克风格的桌面生活情报终端，集成实时热搜、天气监测、待办管理与系统监控。<br/>
-  支持一键打包为 Windows 可执行文件。
-</p>
+![启动动画](docs/boot.png)
 
-<br/>
-
-## 预览
-
-```
-┌──────────────────────────────────────────────────┐
-│  [NΞT]  PUBLIC LIFE TERMINAL    SYS TIME 23:47   │
-│         STREET NODE 07        2026.06.02 TUE     │
-├──────────────────────────────────────────────────┤
-│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░ CPU 78%                 │
-│  ▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░ MEM 55%                 │
-│  ▓▓▓▓▓░░░░░░░░░░░░░░░░ NET 28%                 │
-├──────────────────┬───────────────────────────────┤
-│  今日待办队列     │  当前热搜情报流               │
-│  > 补充咖啡因    │  01 [SOCIAL] 某顶流深夜发文   │
-│  > 完成周报      │  02 [TECH]  国产大模型新突破   │
-│                  │  03 [MEME]  打工人请假大赛     │
-│  天气信号        │                               │
-│  ┌──┐ 28°C       │  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓     │
-│  │☀│ 晴空        │  █░░░░░░░░░░░░░░░░░░░░░░     │
-│  └──┘ HUM 45%    │  ░░░░░░░░░░░░░░░░░░░░░░░     │
-│  数据波形 ～～～  │  ░░░░░░░░░░░░░░░░░░░░░░░     │
-├──────────────────┴───────────────────────────────┤
-│  SYS_MESSAGE: 城市不会睡着，只会切换成夜间模式    │
-└──────────────────────────────────────────────────┘
-```
-
-<br/>
+![主界面](docs/screen-main.png)
 
 ## 功能
 
-| 模块 | 说明 |
-|------|------|
-| **矩阵雨背景** | Canvas 渲染 Matrix 风格动态背景，赛博感拉满 |
-| **启动动画** | 终端式逐行打字引导，模拟系统初始化 |
-| **状态栏** | 实时时钟（十进制 + 十六进制）、日期、下班倒计时 |
-| **系统监控** | CPU / MEM / NET 模拟波动仪表条 |
-| **热搜情报流** | 自动轮播微博 / B站 / 抖音 / 小红书，点击跳转原平台 |
-| **全平台搜索** | 一键在四大平台搜索关键词 |
-| **天气信号** | Open-Meteo API 实时天气 + AQI，支持浏览器自动定位 |
-| **待办队列** | 增删改查 + 双击编辑，localStorage 持久化 |
-| **数据波形** | Canvas 实时波形可视化 |
-| **随机弹窗** | 赛博风格系统提示，随机间隔弹出 |
-| **底部格言** | 打字机效果循环展示系统语录 |
+- **状态总览**：十进制时钟 + 十六进制时钟、日期、距离 18:00 下班倒计时。
+- **系统监控（模拟）**：CPU / MEM / NET 健康条随机游走，带百分比刻度和呼吸点。
+- **全平台搜索**：微博、B 站、抖音、小红书；回车或点 `GO` 在默认浏览器中打开搜索页。
+- **待办队列**：`add --task=` 新增，`EDIT` 或双击进入编辑，`ENTER` 保存，`DROP` 删除，`ACTIVE` 计数实时更新，数据持久化到本地 JSON。
+- **天气 + 空气质量**：Open-Meteo 实时天气与 AQI，BigDataCloud 反查城市名；每 10 分钟刷新。定位不可用时回退到武汉。
+- **热搜情报流**：微博 / B 站 / 抖音 / 小红书四个平台每 10 秒轮换；优先直连 `vvhan.com` 实时接口，失败时使用内置数据并在界面明确标注 **FALLBACK**，不会假装是实时数据。
+- **赛博视觉**：Win2D 绘制矩阵雨、城市辉光、滚动网格、扫描线与数据波形；标题 glitch、启动动画、随机系统弹窗、底部打字机格言、跑马灯。
+- **窗口适配**：自定义标题栏，窗口按当前显示器工作区 94% 居中显示，支持高 DPI 与多显示器。
 
-<br/>
+## 环境要求
 
-## 快速开始
+- Windows 10 1809（build 17763）及以上，推荐 Windows 11
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- 可访问 NuGet（首次还原 `Microsoft.WindowsAppSDK` 与 `Microsoft.Graphics.Win2D`）
 
-### 环境要求
+无需安装 Visual Studio：项目使用 Windows App SDK 1.8 的模块化包，XAML 编译与 MSIX 工具链由 NuGet 提供。应用以**非打包 + 自包含**方式构建，不要求机器预装 Windows App Runtime。
 
-- [Node.js](https://nodejs.org/) >= 18
-- Windows 10/11（打包 EXE 需要）
+## 构建与运行
 
-### 安装 & 运行
-
-```bash
-# 克隆仓库
-git clone https://github.com/your-username/cyber-life-terminal.git
-cd cyber-life-terminal
-
-# 安装依赖
-npm install
-
-# 启动浏览器开发模式
-npm run dev
-
-# 启动 Electron 桌面窗口
-npm run dev:electron
+```powershell
+.\build.ps1 -Run
 ```
 
-### 打包 EXE
+脚本会自动寻找 `dotnet`（优先 `%USERPROFILE%\.dotnet\dotnet.exe`，其次 `PATH`），构建 x64 Release 并启动。
 
-```bash
-# Windows 下双击运行
-build-exe.bat
+也可以直接用命令：
 
-# 或手动执行
-npm run build
-npx electron-packager . "NETWATCH" --platform=win32 --arch=x64 --out=release --overwrite
+```powershell
+dotnet build CyberLifeTerminal.csproj -c Release -p:Platform=x64
 ```
 
-打包完成后，EXE 位于 `release/NETWATCH-win32-x64/NETWATCH.exe`。
+```powershell
+.\bin\x64\Release\net8.0-windows10.0.19041.0\win-x64\NETWATCH.exe
+```
 
-<br/>
+Debug 构建把上面的 `Release` 换成 `Debug` 即可。
 
-## 技术栈
+### 发布
 
-- **前端框架** — React 19 + TypeScript 5
-- **构建工具** — Vite 8
-- **样式方案** — Tailwind CSS 3 + 纯 CSS（600+ 行赛博风格手写样式）
-- **桌面封装** — Electron 33
-- **天气数据** — [Open-Meteo](https://open-meteo.com/)（免费，无需 API Key）
-- **热搜数据** — 通过 Vite 代理转发到 [vvhan.com](https://api.vvhan.com)，失败时自动使用本地备用数据
+```powershell
+dotnet publish CyberLifeTerminal.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained true
+```
 
-<br/>
+产物位于 `bin\x64\Release\net8.0-windows10.0.19041.0\win-x64\publish\`，拷贝整个目录即可分发（约 210 MB，体积主要来自自包含 .NET 与 Windows App SDK 运行时）。如需更小体积，可安装 Windows App Runtime 后改为框架依赖发布。
+
+## 交互说明
+
+| 操作 | 效果 |
+| --- | --- |
+| 搜索框输入后按 `Enter` / 点 `GO` | 用当前选中平台搜索 |
+| 点击平台胶囊 | 切换搜索目标 |
+| 待办输入框按 `Enter` / 点 `EXEC` | 添加任务 |
+| 点击 `EDIT` 或双击任务文字 | 进入编辑，`Enter` 保存，失焦保存 |
+| 点击 `DROP` | 删除任务 |
+| 标题栏空白处拖动 | 移动窗口（使用系统原生拖拽区域） |
+
+## 数据与持久化
+
+| 内容 | 位置 |
+| --- | --- |
+| 待办列表 | `%LOCALAPPDATA%\NETWATCH\todos.json` |
+| 上次定位结果 | `%LOCALAPPDATA%\NETWATCH\geo.json` |
+| 启动 / 异常日志 | `%LOCALAPPDATA%\NETWATCH\app.log` |
+
+热搜与天气为在线数据，不做本地缓存；网络失败时热搜回退内置条目并显示 `FALLBACK`，天气保留上次界面状态并显示 `LAST SYNC`。
+
+## 与原 Electron 版的差异
+
+| 方面 | Electron 原版 | 本移植版 |
+| --- | --- | --- |
+| 运行时 | Chromium + Node | 原生 WinUI 3 + .NET 8 |
+| 渲染 | DOM / CSS 动画 | XAML + Win2D 即时绘制 |
+| 热搜请求 | Vite 开发代理，打包后易失效 | 桌面端直接 HTTP，失败显式标记 FALLBACK |
+| 持久化 | `localStorage` | `%LOCALAPPDATA%\NETWATCH\*.json` |
+| 窗口 | 浏览器窗口 | AppWindow：自定义标题栏、工作区适配、PerMonitorV2 DPI |
+| 分发 | Electron 安装包 | 自包含 x64 目录（未签名） |
 
 ## 项目结构
 
 ```
-.
-├── electron/
-│   ├── main.cjs          # Electron 主进程
-│   └── preload.cjs       # 预加载脚本
-├── src/
-│   ├── App.tsx           # 全部组件与业务逻辑
-│   ├── main.tsx          # React 入口
-│   ├── index.css         # 全局赛博朋克样式
-│   └── vite-env.d.ts     # 类型声明
-├── index.html
-├── package.json
-├── vite.config.ts
-├── tailwind.config.js
-├── tsconfig.json
-└── build-exe.bat         # 一键打包脚本
+CyberLifeTerminal/
+├─ App.xaml / App.xaml.cs          # 主题、画刷、控件样式、启动与全局异常日志
+├─ MainWindow.xaml                 # 界面骨架：状态栏、搜索、待办、天气、热搜、弹窗、启动遮罩
+├─ MainWindow.xaml.cs              # 时钟/健康模拟、待办 CRUD、搜索、天气、热搜轮播、Win2D 绘制
+├─ Models/CyberModels.cs           # TodoItem / HotItem / WeatherInfo / 平台定义
+├─ Services/AppStorage.cs          # LocalAppData JSON 读写
+├─ Services/HotSearchService.cs    # vvhan 热搜接口 + 本地回退数据
+├─ Services/WeatherService.cs      # Open-Meteo 天气 / AQI / 反向地理编码
+├─ Assets/netwatch.ico             # 应用图标
+├─ app.manifest                    # PerMonitorV2 DPI 与 Windows 兼容性声明
+└─ build.ps1                       # 一键构建 / 启动脚本
 ```
 
-<br/>
+## 已知限制
 
-## License
+- 未做代码签名，首次运行可能触发 SmartScreen 提示。
+- 系统监控条是氛围用的模拟数据，不读取真实性能计数器。
+- 非打包应用申请定位权限可能被系统拒绝，此时回退武汉坐标。
+- 热搜接口依赖第三方服务；不可达时会一直显示 `FALLBACK`，这是预期行为。
+- 自包含输出较大；矩阵雨与波形定时重绘会占用少量 CPU，长时间挂机属正常现象。
 
-[MIT](LICENSE)
+## 诊断
+
+若窗口未出现，可查看 `%LOCALAPPDATA%\NETWATCH\app.log`。设置环境变量 `NETWATCH_MINIMAL=1` 会启动一个最小空白窗口，用于排除 XAML 层问题：
+
+```powershell
+$env:NETWATCH_MINIMAL="1"; .\bin\x64\Debug\net8.0-windows10.0.19041.0\win-x64\NETWATCH.exe
+```
+
+---
+
+原项目：[ggyyuig/cyber-life-terminal](https://github.com/ggyyuig/cyber-life-terminal)。本仓库为独立的 WinUI 3 移植实现。
